@@ -18,7 +18,7 @@ jobs:
       app_name: fdk-llm-search-service
       environment: prod
       gh_environment: prod
-      java_version: '21'
+      java_version: '25'
       coverage_file_path: ./target/site/jacoco/jacoco.xml
     secrets:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

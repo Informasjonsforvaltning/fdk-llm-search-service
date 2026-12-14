@@ -1,4 +1,4 @@
-FROM amazoncorretto:21-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 ARG USER=default
 ENV HOME=/home/$USER
@@ -18,5 +18,5 @@ WORKDIR $HOME
 COPY --chown=$USER:$USER /target/app.jar app.jar
 
 # Run the application
-CMD ["sh", "-c", "java -jar -XX:+UseZGC \
+CMD ["sh", "-c", "java -jar --enable-native-access=ALL-UNNAMED -XX:+UseZGC \
          $JAVA_OPTS app.jar"]
