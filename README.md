@@ -12,7 +12,7 @@ specific context on this application, see the **Portal** subsystem section.
 ## Requirements
 
 - maven
-- java 21
+- java 25
 - docker
 - docker-compose
 
