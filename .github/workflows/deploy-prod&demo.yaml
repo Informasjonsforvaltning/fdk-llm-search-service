@@ -36,7 +36,6 @@ jobs:
       environment: prod
       gh_environment: prod
       cluster: digdir-fdk-prod
-      workload_identity: true
     secrets:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       WIF_PROVIDER: ${{ secrets.DIGDIR_FDK_PROD_WIF_PROVIDER }}
@@ -55,7 +54,6 @@ jobs:
       environment: demo
       gh_environment: demo
       cluster: digdir-fdk-dev
-      workload_identity: true
     secrets:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       WIF_PROVIDER: ${{ secrets.DIGDIR_FDK_DEV_WIF_PROVIDER }}
