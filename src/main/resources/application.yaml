@@ -72,6 +72,7 @@ ai:
     candidatePoolSize: ${AI_SEARCH_CANDIDATE_POOL_SIZE:40}
     maxPerSeries: ${AI_SEARCH_MAX_PER_SERIES:2}
     hybridSearch: ${AI_SEARCH_HYBRID:true}
+    maxPerMinute: ${AI_SEARCH_MAX_PER_MINUTE:15}
 application:
   prop: 1
   cors:
