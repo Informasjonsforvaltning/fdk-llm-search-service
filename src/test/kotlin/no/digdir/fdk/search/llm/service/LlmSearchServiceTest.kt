@@ -3,6 +3,7 @@ package no.digdir.fdk.search.llm.service
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import io.github.resilience4j.ratelimiter.RequestNotPermitted
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import io.mockk.every
 import io.mockk.mockk
@@ -642,5 +643,27 @@ class LlmSearchServiceTest {
         llmSearchService.search(LlmSearchOperation("Personnummer 12345678901"))
 
         assertEquals(null, llmSearchEvent()?.mdcPropertyMap?.get("embedding_hits"))
+    }
+
+    @Test
+    fun `llm search should reject searches above the limit without calling the model`() {
+        val limited =
+            LlmSearchService(
+                searchAssistant,
+                embeddingService,
+                searchQueryRepository,
+                AiProperties(search = SearchProperties(maxPerMinute = 2)),
+                meterRegistry,
+            )
+        every { embeddingService.similaritySearch(any(), any(), any(), any(), any()) } returns emptyList()
+        every { searchAssistant.answer(any(), any()) } returns AIResult(sensitive = false, hits = emptyList())
+        every { searchQueryRepository.saveSearchQuery(any(), any(), any(), any()) } returns Unit
+
+        repeat(2) { limited.search(LlmSearchOperation("tesla")) }
+        assertThrows(RequestNotPermitted::class.java) { limited.search(LlmSearchOperation("tesla")) }
+
+        verify(exactly = 2) { searchAssistant.answer(any(), any()) }
+        verify(exactly = 2) { embeddingService.similaritySearch(any(), any(), any(), any(), any()) }
+        assertEquals(1.0, meterRegistry.counter("fdk_llm_search_rejected_total").count())
     }
 }

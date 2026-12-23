@@ -22,4 +22,6 @@ data class SearchProperties(
     var candidatePoolSize: Int = 40,
     var maxPerSeries: Int = 2,
     var hybridSearch: Boolean = true,
+    // Per replica, across all clients
+    var maxPerMinute: Int = 15,
 )

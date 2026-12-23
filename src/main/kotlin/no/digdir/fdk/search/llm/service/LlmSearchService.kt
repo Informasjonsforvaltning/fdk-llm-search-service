@@ -2,6 +2,9 @@ package no.digdir.fdk.search.llm.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import io.github.resilience4j.ratelimiter.RateLimiter
+import io.github.resilience4j.ratelimiter.RateLimiterConfig
+import io.github.resilience4j.ratelimiter.RequestNotPermitted
 import io.micrometer.core.instrument.DistributionSummary
 import io.micrometer.core.instrument.MeterRegistry
 import io.micrometer.core.instrument.Tags
@@ -33,6 +36,17 @@ class LlmSearchService(
     private val minQueryLength = 3
     private val maxQueryLength = 255
 
+    private val rateLimiter =
+        RateLimiter.of(
+            "llm-search",
+            RateLimiterConfig
+                .custom()
+                .limitForPeriod((aiProperties.search ?: SearchProperties()).maxPerMinute)
+                .limitRefreshPeriod(Duration.ofMinutes(1))
+                .timeoutDuration(Duration.ZERO)
+                .build(),
+        )
+
     private fun validateQuery(query: String) {
         if (query.length < minQueryLength) {
             throw IllegalArgumentException("Query must be at least $minQueryLength characters long")
@@ -47,6 +61,11 @@ class LlmSearchService(
      */
     fun search(searchOperation: LlmSearchOperation): LlmSearchResult {
         validateQuery(searchOperation.query)
+
+        if (!rateLimiter.acquirePermission()) {
+            meterRegistry.counter("fdk_llm_search_rejected_total").increment()
+            throw RequestNotPermitted.createRequestNotPermitted(rateLimiter)
+        }
 
         logger.debug("Search operation: {}", searchOperation)
 

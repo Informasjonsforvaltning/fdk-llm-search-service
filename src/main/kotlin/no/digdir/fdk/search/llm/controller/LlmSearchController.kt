@@ -1,5 +1,6 @@
 package no.digdir.fdk.search.llm.controller
 
+import io.github.resilience4j.ratelimiter.RequestNotPermitted
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Content
@@ -56,6 +57,11 @@ class LlmSearchController(private val llmSearchService: LlmSearchService) {
                 content = [Content(mediaType = "application/json")],
             ),
             ApiResponse(
+                responseCode = "429",
+                description = "Too many searches - try again in a minute",
+                content = [Content(mediaType = "application/json")],
+            ),
+            ApiResponse(
                 responseCode = "500",
                 description = "Internal server error - search processing failed",
                 content = [Content(mediaType = "application/json")],
@@ -76,5 +82,7 @@ class LlmSearchController(private val llmSearchService: LlmSearchService) {
         )
     } catch (e: IllegalArgumentException) {
         throw ResponseStatusException(HttpStatus.BAD_REQUEST, e.message)
+    } catch (e: RequestNotPermitted) {
+        throw ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS)
     }
 }

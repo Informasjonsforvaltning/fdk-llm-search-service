@@ -184,6 +184,7 @@ title, since similar titles may come from different publishers. Series keep the 
 | `ai.search.candidatePoolSize` | `AI_SEARCH_CANDIDATE_POOL_SIZE` | 40 |
 | `ai.search.maxPerSeries` | `AI_SEARCH_MAX_PER_SERIES` | 2 |
 | `ai.search.hybridSearch` | `AI_SEARCH_HYBRID` | true |
+| `ai.search.maxPerMinute` | `AI_SEARCH_MAX_PER_MINUTE` | 15   |
 
 ### LLM filtering and validation
 
