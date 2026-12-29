@@ -9,11 +9,14 @@ data class VertexProperties(
     var endpoint: String? = null,
     var project: String? = null,
     var location: String? = null,
+    var llmEndpoint: String? = null,
+    var llmLocation: String? = null,
     var llmModelName: String? = null,
     var embeddingModelName: String? = null,
     var maxOutputTokens: Int? = null,
     var topP: Float? = null,
     var temperature: Float? = null,
+    var seed: Int? = null,
 )
 
 data class SearchProperties(

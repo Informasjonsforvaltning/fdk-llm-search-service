@@ -14,10 +14,12 @@ class LlmConfig {
     fun chatModel(aiProperties: AiProperties): ChatModel = VertexAiGeminiChatModel
         .builder()
         .project(aiProperties.vertex?.project)
-        .location(aiProperties.vertex?.location)
+        .apiEndpoint(aiProperties.vertex?.llmEndpoint)
+        .location(aiProperties.vertex?.llmLocation)
         .temperature(aiProperties.vertex?.temperature)
         .maxOutputTokens(aiProperties.vertex?.maxOutputTokens)
         .topP(aiProperties.vertex?.topP)
+        .seed(aiProperties.vertex?.seed)
         .modelName(aiProperties.vertex?.llmModelName)
         .responseMimeType("application/json")
         .supportedCapabilities(Capability.RESPONSE_FORMAT_JSON_SCHEMA)
